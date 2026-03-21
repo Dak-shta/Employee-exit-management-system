@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Upload Employees</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: #f0f2f5;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      background: linear-gradient(180deg, #1a1a2e, #16213e);
+      min-height: 100vh;
+      width: 250px;
+      position: fixed;
+      padding: 30px 20px;
+    }
+
+    .sidebar h4 {
+      color: #e94560;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .sidebar p {
+      color: rgba(255,255,255,0.4);
+      font-size: 12px;
+      margin-bottom: 30px;
+    }
+
+    .sidebar a {
+      display: block;
+      color: rgba(255,255,255,0.7);
+      text-decoration: none;
+      padding: 12px 15px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      font-size: 14px;
+      transition: all 0.3s ease;
+    }
+
+    .sidebar a:hover {
+      background: rgba(233,69,96,0.2);
+      color: #e94560;
+    }
+
+    .sidebar a.active {
+      background: rgba(233,69,96,0.2);
+      color: #e94560;
+    }
+
+    .sidebar .logout {
+      position: absolute;
+      bottom: 30px;
+      left: 20px;
+      right: 20px;
+    }
+
+    .main-content {
+      margin-left: 250px;
+      padding: 30px;
+    }
+
+    .upload-card {
+      background: white;
+      border-radius: 15px;
+      padding: 40px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+      max-width: 600px;
+    }
+
+    .upload-card h5 {
+      color: #1a1a2e;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .upload-card p {
+      color: rgba(0,0,0,0.4);
+      font-size: 13px;
+      margin-bottom: 30px;
+    }
+
+    .upload-area {
+      border: 2px dashed rgba(233,69,96,0.3);
+      border-radius: 12px;
+      padding: 40px;
+      text-align: center;
+      background: rgba(233,69,96,0.02);
+      margin-bottom: 20px;
+    }
+
+    .upload-area span {
+      font-size: 40px;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    .upload-area p {
+      color: rgba(0,0,0,0.4);
+      margin: 0;
+      font-size: 13px;
+    }
+
+    .form-control {
+      border-radius: 10px;
+      padding: 10px 15px;
+      border: 1px solid rgba(0,0,0,0.1);
+    }
+
+    .form-control:focus {
+      border-color: #e94560;
+      box-shadow: none;
+    }
+
+    .btn-upload {
+      background: linear-gradient(135deg, #e94560, #c62a47);
+      border: none;
+      border-radius: 10px;
+      color: white;
+      padding: 12px 30px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .btn-upload:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(233,69,96,0.3);
+      color: white;
+    }
+
+    .format-card {
+      background: #f8f9fa;
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 25px;
+    }
+
+    .format-card h6 {
+      color: #1a1a2e;
+      font-weight: 700;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .format-card code {
+      font-size: 12px;
+      color: #e94560;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <h4>🏢 EMS</h4>
+    <p>HR Panel</p>
+
+    <a href="/hr/">🏠 Dashboard</a>
+    <a href="/upload/" class="active">📤 Upload Employees</a>
+    <a href="/hr-report/">📊 Exit Report</a>
+
+    <div class="logout">
+      <a href="/logout/" style="color:#e94560;">🚪 Logout</a>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+
+    <h5 class="mb-4" style="color:#1a1a2e;font-weight:700;">Upload Employees</h5>
+
+    <div class="upload-card">
+      <h5>📤 Upload Excel File</h5>
+      <p>Upload an Excel file with employee details to bulk import</p>
+
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}success{% endif %} mb-3">
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="upload-area">
+          <span>📊</span>
+          <p>Select your Excel file</p>
+          <input type="file" name="file" class="form-control mt-3" accept=".xlsx" required>
+        </div>
+
+        <button type="submit" class="btn btn-upload w-100">
+          Upload & Import
+        </button>
+      </form>
+
+      <!-- Format Guide -->
+      <div class="format-card">
+        <h6>📋 Required Excel Format</h6>
+        <table class="table table-sm mb-0">
+          <thead>
+            <tr>
+              <th style="font-size:12px;">Name</th>
+              <th style="font-size:12px;">Email</th>
+              <th style="font-size:12px;">Department</th>
+              <th style="font-size:12px;">Leave critical permissions</th>
+              <th style="font-size:12px;">Proceed Exit formalities</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>Rahul</code></td>
+              <td><code>rahul@gmail.com</code></td>
+              <td><code>IT</code></td>
+              <td><code>FALSE</code></td>
+              <td><code>TRUE</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Exit Status</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: linear-gradient(135deg, #1a1a2e, #16213e);
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+    .card {
+      border-radius: 15px;
+      border: none;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    .status-header {
+      background: linear-gradient(135deg, #e94560, #c62a47);
+      color: white;
+      border-radius: 15px 15px 0 0;
+      padding: 30px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container" style="max-width:700px">
+    
+    <div class="card">
+      <div class="status-header">
+        <h4>👋 {{ emp.name }}</h4>
+        <p class="mb-1">{{ emp.email }}</p>
+        <p class="mb-0">Department: {{ emp.department.name }}</p>
+      </div>
+
+      <div class="card-body p-4">
+        <h6 class="mb-3">Exit Status: 
+          {% if emp.status == 'Completed' %}
+            <span class="badge bg-success">Completed ✅</span>
+          {% elif emp.status == 'In Progress' %}
+            <span class="badge bg-warning text-dark">In Progress ⏳</span>
+          {% else %}
+            <span class="badge bg-secondary">Pending</span>
+          {% endif %}
+        </h6>
+
+        <h6 class="mt-4 mb-3">Department Clearances:</h6>
+        <table class="table table-bordered">
+          <thead class="table-dark">
+            <tr>
+              <th>Department</th>
+              <th>Status</th>
+              <th>Remarks</th>
+              <th>Last Updated</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for task in tasks %}
+            <tr>
+              <td>{{ task.department.name }}</td>
+              <td>
+                {% if task.status == 'Completed' %}
+                  <span class="badge bg-success">Completed ✅</span>
+                {% elif task.status == 'Rejected' %}
+                  <span class="badge bg-danger">Rejected ❌</span>
+                {% else %}
+                  <span class="badge bg-warning text-dark">Pending ⏳</span>
+                {% endif %}
+              </td>
+              <td>{{ task.remarks|default:"—" }}</td>
+              <td>{{ task.timestamp|date:"d M Y" }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+
+        {% if emp.resignation_date %}
+          <p class="text-muted mt-3">📅 Resignation Date: {{ emp.resignation_date }}</p>
+        {% endif %}
+        {% if emp.last_working_day %}
+          <p class="text-muted">🏁 Last Working Day: {{ emp.last_working_day }}</p>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>

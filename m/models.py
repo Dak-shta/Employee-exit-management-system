@@ -39,6 +39,29 @@ class ExitTask(models.Model):
         return f"{self.employee.name}-{self.department.name}"
 
 from django.contrib.auth.models import User
+from django.db.models.signals import post_save
+from django.dispatch import receiver
+
+@receiver(post_save, sender=Department)
+def create_hod_user(sender, instance, created, **kwargs):
+    if created:
+        # create username from department name
+        username = f"hod_{instance.name.lower().replace(' ', '_')}"
+        
+        # create user
+        user, user_created = User.objects.get_or_create(
+            username=username,
+            defaults={'email': instance.hod_email or f"{username}@company.com"}
+        )
+        
+        if user_created:
+            user.set_password('Admin@123')
+            user.save()
+            
+            # set profile
+            user.profile.role = 'HOD'
+            user.profile.department = instance
+            user.profile.save()
 
 class Profile(models.Model):
     ROLE_CHOICES = [

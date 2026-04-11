@@ -9,6 +9,38 @@ from .models import Employee, Department,ExitTask
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import authenticate, login,logout
 
+from functools import wraps
+
+def hr_required(view_func):
+    @wraps(view_func)
+    def wrapper(request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return redirect('login')
+        if request.user.profile.role != 'HR':
+            return redirect('login')
+        return view_func(request, *args, **kwargs)
+    return wrapper
+
+def hod_required(view_func):
+    @wraps(view_func)
+    def wrapper(request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return redirect('login')
+        if request.user.profile.role != 'HOD':
+            return redirect('login')
+        return view_func(request, *args, **kwargs)
+    return wrapper
+
+def employee_required(view_func):
+    @wraps(view_func)
+    def wrapper(request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return redirect('login')
+        if request.user.profile.role != 'EMPLOYEE':
+            return redirect('login')
+        return view_func(request, *args, **kwargs)
+    return wrapper
+
 
 def send_employee_email(employee):
     link=f"http://127.0.0.1:8000/track/{employee.token}/"
@@ -43,8 +75,7 @@ def start_exit_process(employee):
     employee.save()
     send_employee_email(employee)
     send_hod_email(employee)
-
-@login_required
+@hr_required
 def upload_excel(request):
     if request.method == "POST":
         file = request.FILES.get('file')
@@ -95,7 +126,7 @@ def upload_excel(request):
                     if emp.proceed_exit_formalities:
                         start_exit_process(emp)
 
-                    if not emp.leave_critical_permissions:
+                    if emp.leave_critical_permissions:
                         send_mail(
                             "Remove Permissions",
                             f"Remove access for {emp.email}",
@@ -137,7 +168,7 @@ def login_view(request):
 
     return render(request, 'login.html', {'error': error})
 
-@login_required
+@hr_required
 def hr_dashboard(request):
     ready=[]
     employees = Employee.objects.filter(status='In Progress')  
@@ -156,7 +187,7 @@ def hr_approve(request, emp_id):
     emp.status = "Completed"
     emp.save()
     return redirect('hr_dashboard')
-@login_required
+@hr_required
 def hr_report(request):
     employees = Employee.objects.filter(status__in=['In Progress', 'Completed'])
    
@@ -171,12 +202,12 @@ def hr_report(request):
     
     return render(request, "hr/report.html", {"report": report})
 
-@login_required
+@hr_required
 def hr_incomplete(request):
     employees = Employee.objects.filter(status__in=['Pending', 'In Progress'])
     return render(request, "hr/incomplete.html", {"employees": employees})
 
-@login_required
+@hod_required
 def hod_dashboard(request):
     tasks=ExitTask.objects.filter(department=request.user.profile.department,status='Pending')
     return render(request, "hod/dashboard.html",{"tasks":tasks})
@@ -195,7 +226,7 @@ def reject_task(request, task_id):
     task.save()
     return redirect('hod_dashboard')
 
-@login_required
+@employee_required
 def employee_dashboard(request):
     print("Logged in user email:", request.user.email)
     emp = Employee.objects.get(email=request.user.email)
@@ -205,7 +236,7 @@ def employee_dashboard(request):
         "tasks": tasks
     })
 
-@login_required
+@hr_required
 def hr_bulk_action(request):
     if request.method == "POST":
         action = request.POST.get('action')

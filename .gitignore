@@ -17,3 +17,6 @@ staticfiles/
 # IDE
 .vscode/
 .idea/
+.env
+.env.*
+!.env.example

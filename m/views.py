@@ -1,4 +1,5 @@
-from django.shortcuts import render,redirect
+from django.shortcuts import render, redirect, get_object_or_404
+from django.views.decorators.http import require_POST
 from django.contrib.auth.models import User
 from django.conf import settings
 # Create your views here.
@@ -43,24 +44,32 @@ def employee_required(view_func):
 
 
 def send_employee_email(employee):
-    link=f"http://127.0.0.1:8000/track/{employee.token}/"
-    send_mail( "Exit Process Started",    # subject
-        f"Track your exit here: {link}",  # message
-        settings.DEFAULT_FROM_EMAIL,  # ✅,          # from
-        [employee.email]   )
-    
-def send_hod_email(employee):
-   departments=Department.objects.all()
-  
-   for dept in departments:
-        link=f"http://127.0.0.1:8000/approve/{employee.token}/"
-        send_mail(
-           "Exit Approval Required",
-           f"approve taks for {employee.name}:{link}",
-           settings.DEFAULT_FROM_EMAIL,  # ✅,
-           [dept.hod_email]
+    link = f"{settings.SITE_URL}/track/{employee.token}/"
 
-       )
+    send_mail(
+        "Exit Process Started",
+        f"Hello {employee.name},\n\n"
+        f"Your exit process has started.\n"
+        f"Track your exit here: {link}",
+        settings.DEFAULT_FROM_EMAIL,
+        [employee.email]
+    )
+
+
+def send_hod_email(employee):
+    departments = Department.objects.all()
+
+    for dept in departments:
+        link = f"{settings.SITE_URL}/hod/"
+
+        send_mail(
+            "Exit Approval Required",
+            f"Hello {dept.hod_name},\n\n"
+            f"Please review the exit tasks for {employee.name}.\n"
+            f"Log in to your HoD dashboard: {link}",
+            settings.DEFAULT_FROM_EMAIL,
+            [dept.hod_email]
+        )
 
 def start_exit_process(employee):
     departments=Department.objects.all()
@@ -117,8 +126,9 @@ def upload_excel(request):
                 )
 
                 if user_created:
-                    user.set_password('Welcome@123')
+                    user.set_unusable_password()
                     user.save()
+
                     user.profile.role = 'EMPLOYEE'
                     user.profile.save()
 
@@ -182,8 +192,10 @@ def hr_dashboard(request):
             ready.append(emp)
     
     return render(request, "hr/dashboard.html",{"employees": ready})
+@hr_required
+@require_POST
 def hr_approve(request, emp_id):
-    emp = Employee.objects.get(id=emp_id)
+    emp = get_object_or_404(Employee, id=emp_id)
     emp.status = "Completed"
     emp.save()
     return redirect('hr_dashboard')
@@ -212,19 +224,40 @@ def hod_dashboard(request):
     tasks=ExitTask.objects.filter(department=request.user.profile.department,status='Pending')
     return render(request, "hod/dashboard.html",{"tasks":tasks})
 
+
+@hod_required
+@require_POST
 def approve_task(request, task_id):
-    task = ExitTask.objects.get(id=task_id)
+    task = get_object_or_404(
+        ExitTask,
+        id=task_id,
+        department=request.user.profile.department
+    )
+
     task.status = 'Completed'
-    task.remarks = request.POST.get('remarks','')
+    task.remarks = request.POST.get('remarks', '')
     task.save()
+
+    messages.success(request, "Task approved successfully!")
     return redirect('hod_dashboard')
 
+
+@hod_required
+@require_POST
 def reject_task(request, task_id):
-    task = ExitTask.objects.get(id=task_id)
+    task = get_object_or_404(
+        ExitTask,
+        id=task_id,
+        department=request.user.profile.department
+    )
+
     task.status = 'Rejected'
-    task.remarks = request.POST.get('remarks','')
+    task.remarks = request.POST.get('remarks', '')
     task.save()
+
+    messages.success(request, "Task rejected successfully!")
     return redirect('hod_dashboard')
+
 
 @employee_required
 def employee_dashboard(request):

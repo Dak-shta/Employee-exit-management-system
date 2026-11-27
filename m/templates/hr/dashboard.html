@@ -204,9 +204,12 @@
             <td>{{ emp.department.name }}</td>
             <td><span class="badge bg-warning text-dark">{{ emp.status }}</span></td>
             <td>
-              <a href="/hr-approve/{{ emp.id }}/" class="btn-approve btn">
-                Final Approve
-              </a>
+              <form method="POST" action="/hr-approve/{{ emp.id }}/">
+    {% csrf_token %}
+    <button type="submit" class="btn-approve btn">
+        Final Approve
+    </button>
+</form>
             </td>
           </tr>
           {% endfor %}
